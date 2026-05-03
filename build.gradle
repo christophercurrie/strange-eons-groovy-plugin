@@ -1,3 +1,5 @@
+import org.gradle.internal.os.OperatingSystem
+
 plugins {
     id 'java-library'
     id 'com.gradleup.shadow' version '9.0.0'
@@ -19,7 +21,7 @@ repositories {
 }
 
 ext {
-    groovyVersion = '4.0.21'
+    groovyVersion = '5.0.5'
 }
 
 dependencies {
@@ -49,13 +51,35 @@ tasks.named('jar') {
 }
 
 tasks.named('shadowJar') {
-    archiveBaseName.set('strange-eons-groovy-plugin')
+    archiveBaseName.set('GroovyLanguage')
     archiveClassifier.set('')
     archiveVersion.set('')
     archiveExtension.set('selibrary')
     mergeServiceFiles()
 }
 
+def userPluginsDir = providers.provider {
+    def override = System.getenv('STRANGE_EONS_USER_DIR')
+    def base
+    if (override) {
+        base = file(override)
+    } else if (OperatingSystem.current().windows) {
+        def appdata = System.getenv('APPDATA') ?: System.getProperty('user.home')
+        base = file("${appdata}/StrangeEons3")
+    } else {
+        base = file("${System.getProperty('user.home')}/.StrangeEons3")
+    }
+    new File(base, 'plug-ins')
+}
+
+tasks.register('installPlugin', Copy) {
+    description = 'Copies the built plug-in into the local Strange Eons user folder.'
+    from tasks.named('shadowJar')
+    into userPluginsDir
+    onlyIf { userPluginsDir.get().isDirectory() }
+}
+
 tasks.named('assemble') {
     dependsOn(tasks.named('shadowJar'))
+    finalizedBy 'installPlugin'
 }
