@@ -1,0 +1,40 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'org.strangeeons.plugins'
+version = '0.1.0-SNAPSHOT'
+description = 'Registers Groovy as a scripting language with Strange Eons.'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+ext {
+    groovyVersion = '4.0.21'
+}
+
+dependencies {
+    compileOnly 'ca.cgjennings:strange-eons-script-api:1.0-SNAPSHOT'
+    testImplementation 'ca.cgjennings:strange-eons-script-api:1.0-SNAPSHOT'
+
+    implementation "org.apache.groovy:groovy:${groovyVersion}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
