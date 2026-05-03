@@ -15,10 +15,12 @@ Spike. Implements:
   `groovy`, file extensions `.groovy`/`.gvy`/`.gy`.
 - `org.strangeeons.groovy.GroovySession` — `ScriptSession` backed by
   `GroovyShell`. Uses `Script.invokeMethod` for `call`/`callIfDefined`.
+- `.selibrary` bundle packaging via Gradle ShadowJar (Apache Groovy
+  shaded in, `META-INF/services` registration preserved, `eons-plugin`
+  manifest at JAR root).
 
 Not yet:
 
-- `.seplugin` / `.seext` bundle packaging.
 - A scripted Groovy plug-in sample that exercises the SE plug-in lifecycle
   end-to-end inside a running Strange Eons.
 - Distribution through the SE update catalog.
@@ -31,8 +33,19 @@ on a branch that includes the script-api module — Gradle reads it from
 `mavenLocal`).
 
 ```
-./gradlew test
+./gradlew test          # run unit tests
+./gradlew shadowJar     # build the installable .selibrary bundle
 ```
+
+The bundle is written to
+`build/libs/strange-eons-groovy-plugin.selibrary`.
+
+## Install
+
+Copy the produced `.selibrary` file into your Strange Eons user plug-ins
+folder (Strange Eons → Toolbox → Manage Plug-ins shows its location) and
+restart Strange Eons. Once loaded, plug-ins whose `eons-plugin` manifest
+contains `script-language = groovy` are routed to this runtime.
 
 ## License
 
