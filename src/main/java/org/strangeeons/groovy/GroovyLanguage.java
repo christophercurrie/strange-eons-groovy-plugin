@@ -1,5 +1,7 @@
 package org.strangeeons.groovy;
 
+import groovy.lang.GroovyClassLoader;
+import java.net.URL;
 import java.util.Set;
 import org.strangeeons.scripts.ScriptLanguage;
 import org.strangeeons.scripts.ScriptSession;
@@ -29,5 +31,17 @@ public final class GroovyLanguage implements ScriptLanguage {
     @Override
     public ScriptSession createSession() {
         return new GroovySession();
+    }
+
+    /**
+     * Wraps the bundle's base classloader with a {@link GroovyClassLoader}
+     * so {@code .groovy} source files inside the bundle are JIT-compiled
+     * when their fully-qualified class names are looked up — letting a
+     * plug-in author reference Groovy classes from {@code eons-plugin},
+     * class maps, DIY handlers, etc. without a {@code groovyc} build step.
+     */
+    @Override
+    public ClassLoader wrapBundleClassLoader(URL bundle, ClassLoader baseCl) {
+        return new GroovyClassLoader(baseCl);
     }
 }
