@@ -1,5 +1,7 @@
 import org.gradle.internal.os.OperatingSystem
 
+import java.time.ZoneOffset
+
 plugins {
     id 'java-library'
     id 'com.gradleup.shadow' version '9.0.0'
@@ -36,6 +38,31 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// Stamp the eons-plugin manifest's CATALOGUEID with a fresh build-time
+// timestamp. Format matches CatalogID.toDateString(): UTC, 0-based month,
+// no zero-padding. The UUID portion is preserved from the source file.
+tasks.named('processResources') {
+    outputs.upToDateWhen { false }
+    filesMatching('eons-plugin') {
+        def cal = GregorianCalendar.getInstance(ZoneOffset.UTC.toTimeZone())
+        def ts = [
+            java.util.Calendar.YEAR,
+            java.util.Calendar.MONTH,
+            java.util.Calendar.DAY_OF_MONTH,
+            java.util.Calendar.HOUR_OF_DAY,
+            java.util.Calendar.MINUTE,
+            java.util.Calendar.SECOND,
+            java.util.Calendar.MILLISECOND
+        ].collect { cal.get(it) }.join('-')
+        filter { String line ->
+            line.replaceAll(
+                /(CATALOGU?E?ID\{[-\da-fA-F]+:)\d+-\d+-\d+-\d+-\d+-\d+-\d+(\})/,
+                "\$1${ts}\$2"
+            )
+        }
+    }
 }
 
 tasks.named('test') {
