@@ -9,7 +9,7 @@ plug-in's script through `GroovySession` (a Groovy `GroovyShell` wrapper).
 
 ## Status
 
-Spike. Implements:
+Pre-release, depends on unreleased changes in strange-eons.
 
 - `org.strangeeons.groovy.GroovyLanguage` — `ScriptLanguage` impl with id
   `groovy`, file extensions `.groovy`/`.gvy`/`.gy`.
@@ -19,11 +19,21 @@ Spike. Implements:
   shaded in, `META-INF/services` registration preserved, `eons-plugin`
   manifest at JAR root).
 
-Not yet:
+## Usage
 
-- A scripted Groovy plug-in sample that exercises the SE plug-in lifecycle
-  end-to-end inside a running Strange Eons.
-- Distribution through the SE update catalog.
+Consuming this plugin currently requires using the code editor on a plugin's
+`eons-plugin file`:
+
+```properties
+script-language = groovy
+# Handler definition does not use res:// like javascript plugins, instead
+# specifying a class name like a java plugin. The class *does* need to
+# implement `ca.cgjennings.apps.arkham.plugins.AbstractPlugin`, but it *does 
+# not* need to be pre-compiled; the plugin registers a JIT classloader to
+# compile the script on-demand. Because of this, groovy scripts should _not_
+# go into the `resources` folder of the plugin.
+mygame.plugin.MyGamePlugin
+```
 
 ## Build
 
